@@ -1,0 +1,53 @@
+Myntra SQL Problem
+
+DDL : 
+
+CREATE TABLE Myntra_Problem (
+    Product_Id INT,
+    Category VARCHAR(512),
+    Price INT
+);
+
+INSERT INTO Myntra_Problem (Product_Id, Category, Price) VALUES
+ ('1', 'Home & living', '2000'),
+ ('2', 'Home & living', '3500'),
+ ('3', 'Home & living', '15000'),
+ ('4', 'Kids', '1200'),
+ ('5', 'Kids', '1500'),
+ ('6', 'Kids', '6000'),
+ ('7', 'Gifts', '500'),
+ ('8', 'Gifts', '600'),
+ ('9', 'Gifts', '4500');
+
+
+
+
+
+sol :
+
+with cte as(
+select *,sum(price) over(partition by category order by price) running_price from myntra_problem mp
+)
+, 
+
+
+hl as
+(
+select * from cte 
+where category ='Home & living' and running_price < 8800
+),
+k as
+(select * from cte where category = 'Kids' and running_price < (8800 - (select max(running_price) as hlprice from hl))),
+gi as
+( select * from cte 
+ where category = 'Gifts'  
+and running_price < 
+(8800 - ( (select max(running_price) as cumprice from hl) + (select max(running_price) as cumprice from k))))
+
+
+
+select * from  hl
+union all 
+select * from  k
+union all 
+select * from gi
